@@ -28,14 +28,27 @@ public class ProductService {
         ns.sendDelayNotification(leadTime, p.getName());
     }
 
+    public void notifyUnavailable(Product product) {
+        ns.sendOutOfStockNotification(product.getName());
+    }
+
+    public void markAsUnavailable(Product product) {
+        notifyUnavailable(product);
+        product.setAvailable(0);
+        pr.save(product);
+    }
+
+    public void markAsExpired(Product product) {
+        ns.sendExpirationNotification(product.getName(), product.getExpiryDate());
+        product.setAvailable(0);
+        pr.save(product);
+    }
+
     public void handleSeasonalProduct(Product p) {
         if (LocalDate.now().plusDays(p.getLeadTime()).isAfter(p.getSeasonEndDate())) {
-            ns.sendOutOfStockNotification(p.getName());
-            p.setAvailable(0);
-            pr.save(p);
+            markAsUnavailable(p);
         } else if (p.getSeasonStartDate().isAfter(LocalDate.now())) {
-            ns.sendOutOfStockNotification(p.getName());
-            pr.save(p);
+            notifyUnavailable(p);
         } else {
             notifyDelay(p.getLeadTime(), p);
         }
@@ -45,9 +58,7 @@ public class ProductService {
         if (p.getAvailable() > 0 && p.getExpiryDate().isAfter(LocalDate.now())) {
             sellOne(p);
         } else {
-            ns.sendExpirationNotification(p.getName(), p.getExpiryDate());
-            p.setAvailable(0);
-            pr.save(p);
+            markAsExpired(p);
         }
     }
 }
