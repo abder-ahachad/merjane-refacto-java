@@ -5,7 +5,7 @@ import org.springframework.stereotype.Component;
 import com.nimbleways.springboilerplate.entities.Product;
 
 @Component
-public class NormalProductHandler {
+public class NormalProductHandler implements ProductHandler {
 
     private final ProductService productService;
 
@@ -13,6 +13,12 @@ public class NormalProductHandler {
         this.productService = productService;
     }
 
+    @Override
+    public boolean supports(Product product) {
+        return product.getType().equals("NORMAL");
+    }
+
+    @Override
     public void handle(Product product) {
         if (product.getAvailable() > 0) {
             productService.sellOne(product);

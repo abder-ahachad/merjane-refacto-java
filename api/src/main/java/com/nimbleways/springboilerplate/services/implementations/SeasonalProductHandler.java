@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 import com.nimbleways.springboilerplate.entities.Product;
 
 @Component
-public class SeasonalProductHandler {
+public class SeasonalProductHandler implements ProductHandler {
 
     private final ProductService productService;
     private final Clock clock;
@@ -18,6 +18,12 @@ public class SeasonalProductHandler {
         this.clock = clock;
     }
 
+    @Override
+    public boolean supports(Product product) {
+        return product.getType().equals("SEASONAL");
+    }
+
+    @Override
     public void handle(Product product) {
         LocalDate today = LocalDate.now(clock);
         boolean inSeason = today.isAfter(product.getSeasonStartDate()) && today.isBefore(product.getSeasonEndDate());

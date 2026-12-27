@@ -1,8 +1,5 @@
 package com.nimbleways.springboilerplate.services.implementations;
 
-import java.time.LocalDate;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.nimbleways.springboilerplate.entities.Product;
@@ -11,11 +8,13 @@ import com.nimbleways.springboilerplate.repositories.ProductRepository;
 @Service
 public class ProductService {
 
-    @Autowired
-    ProductRepository pr;
+    private final ProductRepository pr;
+    private final NotificationService ns;
 
-    @Autowired
-    NotificationService ns;
+    public ProductService(ProductRepository pr, NotificationService ns) {
+        this.pr = pr;
+        this.ns = ns;
+    }
 
     public void sellOne(Product product) {
         product.setAvailable(product.getAvailable() - 1);
@@ -42,23 +41,5 @@ public class ProductService {
         ns.sendExpirationNotification(product.getName(), product.getExpiryDate());
         product.setAvailable(0);
         pr.save(product);
-    }
-
-    public void handleSeasonalProduct(Product p) {
-        if (LocalDate.now().plusDays(p.getLeadTime()).isAfter(p.getSeasonEndDate())) {
-            markAsUnavailable(p);
-        } else if (p.getSeasonStartDate().isAfter(LocalDate.now())) {
-            notifyUnavailable(p);
-        } else {
-            notifyDelay(p.getLeadTime(), p);
-        }
-    }
-
-    public void handleExpiredProduct(Product p) {
-        if (p.getAvailable() > 0 && p.getExpiryDate().isAfter(LocalDate.now())) {
-            sellOne(p);
-        } else {
-            markAsExpired(p);
-        }
     }
 }
