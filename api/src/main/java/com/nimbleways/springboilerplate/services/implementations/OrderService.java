@@ -11,15 +11,11 @@ import org.springframework.stereotype.Service;
 import com.nimbleways.springboilerplate.entities.Order;
 import com.nimbleways.springboilerplate.entities.Product;
 import com.nimbleways.springboilerplate.repositories.OrderRepository;
-import com.nimbleways.springboilerplate.repositories.ProductRepository;
 
 @Service
 public class OrderService {
     @Autowired
     private ProductService ps;
-
-    @Autowired
-    private ProductRepository pr;
 
     @Autowired
     private OrderRepository or;
@@ -33,8 +29,7 @@ public class OrderService {
         for (Product p : products) {
             if (p.getType().equals("NORMAL")) {
                 if (p.getAvailable() > 0) {
-                    p.setAvailable(p.getAvailable() - 1);
-                    pr.save(p);
+                    ps.sellOne(p);
                 } else {
                     int leadTime = p.getLeadTime();
                     if (leadTime > 0) {
@@ -45,15 +40,13 @@ public class OrderService {
                 // Add new season rules
                 if ((LocalDate.now().isAfter(p.getSeasonStartDate()) && LocalDate.now().isBefore(p.getSeasonEndDate())
                         && p.getAvailable() > 0)) {
-                    p.setAvailable(p.getAvailable() - 1);
-                    pr.save(p);
+                    ps.sellOne(p);
                 } else {
                     ps.handleSeasonalProduct(p);
                 }
             } else if (p.getType().equals("EXPIRABLE")) {
                 if (p.getAvailable() > 0 && p.getExpiryDate().isAfter(LocalDate.now())) {
-                    p.setAvailable(p.getAvailable() - 1);
-                    pr.save(p);
+                    ps.sellOne(p);
                 } else {
                     ps.handleExpiredProduct(p);
                 }
